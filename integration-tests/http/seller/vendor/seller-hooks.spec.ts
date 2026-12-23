@@ -15,6 +15,7 @@ import {
   createAdminUser,
 } from "../../../helpers/create-admin-user"
 import { createSellerUser } from "../../../helpers/create-seller-user"
+import { VALID_REGISTRATION_VERIFICATION } from "../../../helpers/registration-verification"
 
 jest.setTimeout(60000)
 
@@ -112,6 +113,7 @@ medusaIntegrationTestRunner({
               email: "fresh-store@test.com",
               member_email: "fresh@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             { headers }
           )
@@ -145,6 +147,7 @@ medusaIntegrationTestRunner({
               name: "Second Store",
               email: "second-store@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headers
           )
@@ -168,6 +171,7 @@ medusaIntegrationTestRunner({
                 email: "rejected-store@test.com",
                 member_email: "rejected@test.com",
                 currency_code: "usd",
+                verification: VALID_REGISTRATION_VERIFICATION,
               },
               { headers }
             )

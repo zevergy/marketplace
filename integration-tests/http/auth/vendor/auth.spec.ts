@@ -1,4 +1,5 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { VALID_REGISTRATION_VERIFICATION } from "../../../helpers/registration-verification"
 
 jest.setTimeout(50000)
 
@@ -30,6 +31,7 @@ medusaIntegrationTestRunner({
                         email: email,
                         member_email: email,
                         currency_code: "usd",
+                        verification: VALID_REGISTRATION_VERIFICATION,
                     },
                     {
                         headers: {

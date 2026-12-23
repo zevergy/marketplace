@@ -70,6 +70,7 @@ export const POST = async (
     first_name,
     last_name,
     additional_data,
+    verification,
     ...sellerData
   } = req.validatedBody
 
@@ -93,6 +94,7 @@ export const POST = async (
       address,
       professional_details,
       payment_details,
+      verification,
       additional_data,
     },
   })

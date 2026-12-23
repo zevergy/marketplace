@@ -38,4 +38,15 @@ describe("POST /vendor/sellers registration gate", () => {
       type: MedusaError.Types.NOT_ALLOWED,
     })
   })
+
+  it("still rejects with a verification body when the flag is off", async () => {
+    const req = makeReq(false)
+    ;(req as any).validatedBody = {
+      verification: { pan: "ABCPE1234F", gstin: "27ABCPE1234F1ZB" },
+    }
+
+    await expect(POST(req, makeRes())).rejects.toMatchObject({
+      type: MedusaError.Types.NOT_ALLOWED,
+    })
+  })
 })

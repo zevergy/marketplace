@@ -25,6 +25,17 @@ export const VendorGetSellerHandleAvailabilityParams = z.object({
   handle: z.string().min(1),
 })
 
+// The stored check results live at metadata.verification. Callers cannot write them.
+const refuseVerificationKey = (
+  metadata: Record<string, unknown> | null | undefined
+) => !metadata || !Object.prototype.hasOwnProperty.call(metadata, "verification")
+const verificationKeyIssue = {
+  message: "metadata.verification is reserved and cannot be set",
+  path: ["metadata", "verification"],
+}
+
+const upper = z.string().trim().min(1).transform((v) => v.toUpperCase())
+
 export type VendorCreateSellerAccountType = z.infer<typeof CreateSellerAccount> & AdditionalData
 export const CreateSellerAccount = z.object({
   name: z.string(),
@@ -69,9 +80,21 @@ export const CreateSellerAccount = z.object({
       account_number: z.string().nullable().optional(),
     })
     .optional(),
+  verification: z.object({
+    pan: upper,
+    gstin: upper,
+    cin: upper.optional(),
+    bank: z
+      .object({ account_number: z.string().trim().min(1), ifsc: upper })
+      .optional(),
+  }),
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 })
-export const VendorCreateSellerAccount = WithAdditionalData(CreateSellerAccount)
+export const VendorCreateSellerAccount = WithAdditionalData(
+  CreateSellerAccount,
+  (schema) =>
+    schema.refine((v) => refuseVerificationKey(v.metadata), verificationKeyIssue)
+)
 
 export type VendorUpdateSellerType = z.infer<typeof UpdateSeller> & AdditionalData
 export const UpdateSeller = z.object({
@@ -89,7 +112,9 @@ export const UpdateSeller = z.object({
   default_leadtime_to_ship: z.number().int().min(0).nullable().optional(),
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 })
-export const VendorUpdateSeller = WithAdditionalData(UpdateSeller)
+export const VendorUpdateSeller = WithAdditionalData(UpdateSeller, (schema) =>
+  schema.refine((v) => refuseVerificationKey(v.metadata), verificationKeyIssue)
+)
 
 export type VendorInviteMemberType = z.infer<typeof VendorInviteMember>
 export const VendorInviteMember = z.object({
