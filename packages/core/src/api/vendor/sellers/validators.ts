@@ -113,7 +113,12 @@ export const UpdateSeller = z.object({
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 })
 export const VendorUpdateSeller = WithAdditionalData(UpdateSeller, (schema) =>
-  schema.refine((v) => refuseVerificationKey(v.metadata), verificationKeyIssue)
+  schema
+    .refine((v) => v.metadata !== null, {
+      message: "metadata cannot be null",
+      path: ["metadata"],
+    })
+    .refine((v) => refuseVerificationKey(v.metadata), verificationKeyIssue)
 )
 
 export type VendorInviteMemberType = z.infer<typeof VendorInviteMember>
