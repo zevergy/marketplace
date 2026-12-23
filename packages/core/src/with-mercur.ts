@@ -11,6 +11,8 @@ import { disableMedusaMiddlewares } from "./utils/disable-medusa-middlewares"
 import { STORE_RESTRICTED_FIELDS } from "./utils/store-restricted-fields"
 import { mercurIndexSchema } from "./utils/index-schema"
 
+export { googleAuthModule } from "./utils/google-auth"
+
 type HttpConfig = NonNullable<NonNullable<InputConfigWithArrayModules["projectConfig"]>["http"]>
 
 export type MercurInputConfig = Omit<InputConfigWithArrayModules, "projectConfig"> & {

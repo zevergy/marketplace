@@ -1,10 +1,13 @@
 import { loadEnv } from '@medusajs/framework/utils'
-import { withMercur } from '@mercurjs/core'
+import { withMercur, googleAuthModule } from '@mercurjs/core'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
 const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379'
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY
+// Google sign-in is on only when GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and
+// GOOGLE_CALLBACK_URL are all set. Otherwise only emailpass is available.
+const GOOGLE_AUTH = googleAuthModule()
 
 module.exports = withMercur({
   projectConfig: {
@@ -40,6 +43,7 @@ module.exports = withMercur({
     },
   ],
   modules: [
+    ...(GOOGLE_AUTH ? [GOOGLE_AUTH] : []),
     ...(STRIPE_SECRET_KEY
       ? [
           {
