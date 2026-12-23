@@ -78,7 +78,9 @@ export const CORE_ROUTE_PERMISSIONS: CoreRoutePermission[] = [
   { pattern: /^\/admin\/(translations|locales)(\/|$)/, key: "translations" },
   { pattern: /^\/admin\/notifications(\/|$)/, key: "notifications" },
   { pattern: /^\/admin\/workflows-executions(\/|$)/, key: "workflow_executions" },
-  { pattern: /^\/admin\/(search|search-indexes|index|views|property-labels|plugins|layouts)(\/|$)/, key: "store" },
+  { pattern: /^\/admin\/(search|search-indexes|index|views|property-labels|plugins|modules|layouts)(\/|$)/, key: "store" },
+  // Audit entries expose what other admins did, so they sit with user management.
+  { pattern: /^\/admin\/audit-logs(\/|$)/, key: "users" },
   { pattern: /^\/admin\/feature-flags$/, key: "store", methods: { GET: undefined } },
   { pattern: /^\/admin\/uploads(\/|$)/, key: "products", anyOf: ["products", "sellers", "store"] },
 ]
