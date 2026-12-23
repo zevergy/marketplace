@@ -2,8 +2,12 @@ import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework"
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
-import { HttpTypes, SellerStatus } from "@mercurjs/types"
+import {
+  ContainerRegistrationKeys,
+  FlagRouter,
+  MedusaError,
+} from "@medusajs/framework/utils"
+import { HttpTypes, MercurFeatureFlags, SellerStatus } from "@mercurjs/types"
 
 import { VendorCreateSellerAccountType } from "./validators"
 import { createSellerAccountWorkflow } from "../../../workflows/seller"
@@ -48,6 +52,16 @@ export const POST = async (
   req: AuthenticatedMedusaRequest<VendorCreateSellerAccountType>,
   res: MedusaResponse<HttpTypes.VendorSellerResponse>
 ) => {
+  const featureFlagRouter = req.scope.resolve<FlagRouter>(
+    ContainerRegistrationKeys.FEATURE_FLAG_ROUTER
+  )
+  if (!featureFlagRouter.isFeatureEnabled(MercurFeatureFlags.SELLER_REGISTRATION)) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_ALLOWED,
+      "Seller self-registration is not enabled."
+    )
+  }
+
   const {
     address,
     professional_details,
