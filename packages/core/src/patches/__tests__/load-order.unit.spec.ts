@@ -18,8 +18,17 @@ function execute(fixture: string, env: NodeJS.ProcessEnv = {}): string {
 }
 
 function run(fixture: string): unknown {
-  // With LOG_LEVEL=debug each applied patch is logged to stdout ahead of the result.
-  return JSON.parse(execute(fixture).trim().split("\n").pop()!)
+  // Patch logs and the first-run telemetry notice share stdout with the result.
+  const result = execute(fixture)
+    .split("\n")
+    .filter((line) => /^["[{]/.test(line))
+    .pop()
+
+  if (!result) {
+    throw new Error(`${fixture} printed no result`)
+  }
+
+  return JSON.parse(result)
 }
 
 describe("patch load order", () => {

@@ -6,6 +6,8 @@
     "dev": "turbo run dev",
     "lint": "oxlint --quiet",
     "test:unit": "cd integration-tests && bun run test:unit",
+    "test:vitest": "vitest run",
+    "validate": "node scripts/validation/validate.mjs",
     "test:integration:http": "cd integration-tests && bun run test:integration:http"
   },
   "dependencies": {
@@ -20,7 +22,8 @@
     "prettier": "^3.7.4",
     "turbo": "^2.7.4",
     "typescript": "5.9.3",
-    "typescript-eslint": "^8.53.0"
+    "typescript-eslint": "^8.53.0",
+    "vitest": "^4.1.11"
   },
   "engines": {
     "node": ">=18"

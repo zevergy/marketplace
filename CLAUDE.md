@@ -78,6 +78,7 @@ When the user asks to test a worktree (e.g. "test this worktree", "run this work
 
 - Bug fixes and new features MUST include tests
 - For bug fixes: if the issue is reproducible in a test, write a failing test first, then implement the fix
+- Run `bun run validate` before calling a change done, and report anything it lists as `NOT RUN`. See `docs/VALIDATION.md`
 - Ensure `bun run build` passes before finishing
 - DO NOT COMMIT unless the user explicitly asks
 - Conventional Commits: `feat(scope):`, `fix(scope):`, `docs:`, `chore:`. Use `!` for breaking changes (e.g. `feat(auth)!:`)

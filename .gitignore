@@ -2,7 +2,10 @@
 
 # Dependencies
 node_modules
-.claude
+.claude/*
+!.claude/skills/
+!.claude/hooks/
+!.claude/settings.json
 .pnp
 .pnp.js
 
@@ -50,3 +53,6 @@ docs/specs/
 .env.bak
 
 .playwright-mcp/
+
+# Evidence written by `bun run validate`
+.validation/

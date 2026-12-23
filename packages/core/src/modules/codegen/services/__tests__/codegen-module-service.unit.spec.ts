@@ -11,12 +11,25 @@ import {
   runCodegen,
 } from "../../utils"
 
+// Compiled ES module exports are read-only, so jest.spyOn needs plain copies.
+jest.mock("child_process", () => ({
+  __esModule: true,
+  ...jest.requireActual("child_process"),
+}))
+jest.mock("../../utils", () => ({
+  __esModule: true,
+  ...jest.requireActual("../../utils"),
+}))
+
 describe("CodegenModuleService", () => {
   const originalEnv = { ...process.env }
   let tempDir: string
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "mercur-codegen-test-"))
+    // macOS reports its temp dir through a symlink that module resolution follows.
+    tempDir = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), "mercur-codegen-test-"))
+    )
     process.env = { ...originalEnv }
   })
 

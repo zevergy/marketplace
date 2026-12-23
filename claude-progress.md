@@ -14,6 +14,15 @@ session detail aggressively. The per-spec source of truth lives in
   `bun run test:integration:http -- <pattern>`
 - **Current blocker**: none
 
+## Session — Validation infrastructure (2026-12-23), branch `chore/validation-infra`
+
+`bun run validate` is the pre-PR gate: policy on added lines, lint, a type-error ratchet and every unit suite. See
+`docs/VALIDATION.md`. `test:unit` could not start (`--rootDir ..` hid `@swc/jest`) and most Vitest specs had no command, so
+neither ran in CI; both do now, in the build job. That exposed `/admin/modules` and `/admin/audit-logs` (new in Medusa 2.23)
+missing from `core-route-permissions.ts`, now mapped to `store` and `users`. The i18n `$schema.json` files were regenerated
+from `en.json`. Open: the type baseline holds 1,436 known errors, almost all in admin and vendor; the Playwright
+journeys and `chat-block-api.spec.ts` still have no CI job.
+
 ## Session — Medusa 2.22.3 upgrade (2026-11-04), branch `chore/medusa-2-22-3`
 
 Every `@medusajs/*` pin moved 2.22.0 → 2.22.3 and every peer range `>=2.22.0` → `>=2.22.3` (packages,

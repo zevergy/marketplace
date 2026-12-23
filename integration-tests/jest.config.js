@@ -10,9 +10,11 @@ module.exports = {
     // consults Node's module hooks, so without this the patches are inert under
     // test and the suite silently exercises unpatched code.
     "node_modules[\\\\/].*(core-flows[\\\\/]dist[\\\\/](cart|order|payment)|order[\\\\/]dist[\\\\/]utils)[\\\\/].*\\.js$":
-      "@mercurjs/core/patches/jest-transformer",
+      require.resolve("@mercurjs/core/patches/jest-transformer"),
     "^.+\\.[jt]s$": [
-      "@swc/jest",
+      // Resolved from here: the unit run moves rootDir to the repo root, where
+      // bun's isolated installs don't hoist @swc/jest.
+      require.resolve("@swc/jest"),
       {
         jsc: {
           parser: { syntax: "typescript", decorators: true },
