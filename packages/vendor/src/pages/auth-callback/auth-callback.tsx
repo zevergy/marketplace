@@ -6,6 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import AvatarBox from "@components/common/logo-box/avatar-box"
 import { AuthLayout } from "@components/layout/auth-layout"
 import { useCompleteGoogleSignIn } from "@hooks/api"
+import { debug } from "@lib/debug"
 
 type TokenPayload = {
   actor_id?: string
@@ -37,6 +38,7 @@ export const AuthCallbackPage = () => {
 
     const params = Object.fromEntries(searchParams.entries())
     if (!params.code) {
+      debug("auth-callback", "no code in callback", params);
       setError(params.error || t("login.google.failed"))
       return
     }
@@ -47,12 +49,14 @@ export const AuthCallbackPage = () => {
         // Onboarding and store-select read the email from router state and
         // bounce to /login without it.
         const next = payload.actor_id ? "/store-select" : "/onboarding"
+        debug("auth-callback", `signed in, going to ${next}`);
         navigate(next, {
           replace: true,
           state: { email: payload.user_metadata?.email },
         })
       })
       .catch((e: Error) => {
+        debug("auth-callback", "sign-in failed", e);
         setError(e.message || t("login.google.failed"))
       })
   }, [mutateAsync, navigate, searchParams, t])

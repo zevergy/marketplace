@@ -80,6 +80,10 @@ export const POST = async (
   } = req.validatedBody
 
   const memberId = req.auth_context.actor_id || undefined
+  const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
+  logger.debug(
+    `[seller-registration] creating seller handle=${sellerData.handle} existing_member=${!!memberId}`
+  )
 
   if (!memberId && !member_email) {
     throw new MedusaError(
@@ -103,6 +107,10 @@ export const POST = async (
       additional_data,
     },
   })
+
+  logger.debug(
+    `[seller-registration] seller created id=${seller.id} status=${seller.status}`
+  )
 
   res.status(201).json({ seller })
 }

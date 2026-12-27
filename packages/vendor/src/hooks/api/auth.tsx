@@ -10,6 +10,7 @@ import {
   sdk,
   setAuthToken,
 } from "../../lib/client";
+import { debug } from "../../lib/debug";
 
 export const useSignInWithEmailPass = (
   options?: UseMutationOptions<
@@ -55,6 +56,7 @@ export const useStartGoogleSignIn = (
         throw new Error("Google sign-in is not available");
       }
 
+      debug("auth", "google sign-in started, redirecting");
       return { location: data.location };
     },
     ...options,
@@ -78,6 +80,7 @@ export const useCompleteGoogleSignIn = (
 
       clearSellerId();
       setAuthToken(data.token);
+      debug("auth", "google sign-in complete, token stored");
 
       return data;
     },
