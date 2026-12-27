@@ -5,7 +5,7 @@
 - **Repo**: `/Users/faizallm/development/zevergy/marketplace` (ZEVERGY fork of Mercur). Task tracking: `../ZEVERGY-Vault/Tasks/`.
 - **Start**: `bun install && bun run build`, then `bun run dev`. `./scripts/dev.sh` only starts api 9000, admin 7001, vendor 7002 and does not rebuild packages.
 - **Verify**: `bun run build`, `bun run lint`, and `DB_PORT=5433 bun run test:integration:http -- <pattern>` (run `bun install && bun run build` first).
-- **Validation worktree**: `/Users/faizallm/development/zevergy/marketplace-claude-validation-infra`, branch `test/t-091-bank-and-auth-specs` (from `main` `cb8e37ab`), PR #4. Holds the two spec changes. The remote `chore/validation-infra` is another branch (Apple, 23 Dec); do not push there.
+- **Spec PR**: #4 (`test/t-091-bank-and-auth-specs`) is merged into `main` as `eda3942a`. The validation worktree is removed. The remote `chore/validation-infra` is another branch (Apple, 23 Dec); do not push there.
 - **Debug logs**: committed in `6a1f93422`. Vendor panel logs print in dev builds, or in any build when `localStorage.mercur_debug` is set; the seller route logs at debug level (`LOG_LEVEL=debug`).
 - Older session history (upstream Mercur work until 2026-11): `git log -p -- claude-progress.md`.
 
@@ -26,12 +26,12 @@ tests now boot. Full flow: `docs/GOOGLE-SIGN-IN.md`.
 
 ### Not verified
 
-- CI for PR #4 (queued when opened). `gh` is signed in as `claude-zevergy` (write on `zevergy/marketplace`, no access to `zevergy-vault`).
+- CI for the new spec cases: PR #4 merged while the four HTTP integration shards were still running; read their result on GitHub. `gh` is signed in as `claude-zevergy` (write on `zevergy/marketplace`, no access to `zevergy-vault`).
 - Stored DB row and admin view for the bank details.
 
 ### Next steps
 
-1. Check CI on PR #4 and get it reviewed.
+1. Read the HTTP integration shard results for PR #4 (merged before they finished) and the CI run on `main`.
 2. Decisions needed (vault D-42): Q7 real PAN/GST provider and outage behaviour; where failed check attempts are stored; Q1–3 confirmed by the product owner. Open question: is INR available as a currency and region for Indian sellers (dev DB has only EUR and USD; the click-through used USD)?
 3. Staging: Google redirect URI + `GOOGLE_*` env values.
 4. Debug-mode errors: surface the real Google callback failure reason (today a bare 401; reason only in the API log as `info: fetch failed`).
