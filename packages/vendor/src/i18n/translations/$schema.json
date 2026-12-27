@@ -15862,6 +15862,15 @@
                 },
                 "swiftBic": {
                   "type": "string"
+                },
+                "ifsc": {
+                  "type": "string"
+                },
+                "accountNumberInvalid": {
+                  "type": "string"
+                },
+                "ifscInvalid": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -15871,7 +15880,10 @@
                 "accountNumber",
                 "achRoutingNumber",
                 "iban",
-                "swiftBic"
+                "swiftBic",
+                "ifsc",
+                "accountNumberInvalid",
+                "ifscInvalid"
               ],
               "additionalProperties": false
             },

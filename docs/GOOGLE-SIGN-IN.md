@@ -84,7 +84,7 @@ Key points:
                        Step 1 Store details   (store email prefilled with Google email)
                        Step 2 Address         (optional, Skip allowed)
                        Step 3 Company details (REQUIRED: PAN, GSTIN; CIN optional)
-                       Step 4 Payment details (optional, Skip allowed)
+                       Step 4 Payment details (optional, Skip allowed; India: account no. + IFSC)
                          └─ "Finish" ─► POST /vendor/sellers  (with verification)
                                ├─ 201 ─► logout ─► /login
                                │          └─ "Continue with Google" again
@@ -167,7 +167,12 @@ Authorization: Bearer <token without actor_id>
 {
   "name": "Test Store", "handle": "test-store", "email": "seller@example.com",
   "currency_code": "inr", "member_email": "seller@example.com",
-  "verification": { "pan": "ABCPE1234F", "gstin": "27ABCPE1234F1ZB" }
+  "verification": {
+    "pan": "ABCPE1234F", "gstin": "27ABCPE1234F1ZB",
+    "bank": { "account_number": "123456789012", "ifsc": "HDFC0001234" }
+  },
+  "payment_details": { "country_code": "in", "holder_name": "Test Store",
+    "account_number": "123456789012", "routing_number": "HDFC0001234" }
 }
 → 201 { "seller": { "id": "sel_01EXAMPLE", "status": "pending_approval", ... } }
 → 400 { "message": "Invalid request: Field 'verification' is required" }      (old wizard)
@@ -184,7 +189,9 @@ Stored check results (`seller.metadata.verification`, written by the API only):
 ```
 
 Test identifiers that pass the stub checks: PAN `ABCPE1234F`, GSTIN
-`27ABCPE1234F1ZB`. A GSTIN must embed the PAN (characters 3–12) and pass a
+`27ABCPE1234F1ZB`, bank account `123456789012` with IFSC `HDFC0001234`.
+For India the IFSC is stored in `payment_details.routing_number` (it is the
+Indian bank routing code); the bank result is recorded, it never blocks. A GSTIN must embed the PAN (characters 3–12) and pass a
 checksum, so made-up GSTINs fail.
 
 ## 4. Configuration
@@ -244,8 +251,6 @@ planned.
 
 ## 7. Open items
 
-- Payment step still asks IBAN/SWIFT; Indian bank details (account number +
-  IFSC → `verification.bank`) are not wired.
 - Checks use the stub provider; no real PAN/GST provider chosen.
 - Failed check attempts are not stored (needs a RegistrationAttempt model).
 - Google sign-in not configured on staging.

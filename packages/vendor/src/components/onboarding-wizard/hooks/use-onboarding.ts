@@ -43,6 +43,7 @@ type PaymentData = {
   bic?: string;
   routing_number?: string;
   account_number?: string;
+  ifsc?: string;
 };
 
 const readRegisterDraft = (): {
@@ -105,6 +106,14 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
       companyData?.registration_number ||
       companyData?.tax_id;
     const isUS = paymentData?.country_code === "us";
+    const isIndia = paymentData?.country_code === "in";
+    const indianBank =
+      isIndia && paymentData?.account_number && paymentData?.ifsc
+        ? {
+            account_number: paymentData.account_number.trim(),
+            ifsc: paymentData.ifsc.trim().toUpperCase(),
+          }
+        : undefined;
 
     const registerDraft = readRegisterDraft();
     const additionalData = steps.reduce<Record<string, unknown>>(
@@ -130,6 +139,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
           pan: companyData.pan,
           gstin: companyData.gstin,
           cin: companyData.cin || undefined,
+          bank: indianBank,
         },
         ...(Object.keys(additionalData).length
           ? { additional_data: additionalData }
@@ -158,10 +168,13 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
           ? {
               country_code: paymentData.country_code,
               holder_name: paymentData.holder_name,
-              iban: isUS ? null : paymentData.iban || null,
-              bic: isUS ? null : paymentData.bic || null,
-              routing_number: isUS ? paymentData.routing_number || null : null,
-              account_number: paymentData.account_number || null,
+              iban: isUS || isIndia ? null : paymentData.iban || null,
+              bic: isUS || isIndia ? null : paymentData.bic || null,
+              // IFSC is India's bank routing code, so it shares routing_number with US ACH.
+              routing_number: isUS
+                ? paymentData.routing_number || null
+                : indianBank?.ifsc ?? null,
+              account_number: indianBank?.account_number ?? (paymentData.account_number || null),
             }
           : undefined,
       });

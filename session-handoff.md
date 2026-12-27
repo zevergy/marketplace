@@ -11,57 +11,40 @@
 
 ## Last Session: 2026-12-27 — T-091 seller sign-in and registration
 
-Branch `feature/t-091-seller-registration`, pushed; pull request to `main`.
-Full flow, charts and examples: `docs/GOOGLE-SIGN-IN.md`.
+PR #1 (`feature/t-091-seller-registration`) is merged into `main`. Follow-up
+branch `feat/t-091-india-bank-details`: Indian bank details on the onboarding
+payment step. Full flow, charts and examples: `docs/GOOGLE-SIGN-IN.md`.
 
-### What works (verified locally)
+### What works (verified locally, live API)
 
-- Google sign-in on the vendor login (`localhost:7002/login` → Google → `/auth/callback`).
-- New Google user lands on `/onboarding` with the Google email; store email is prefilled.
-- Company step asks PAN + GSTIN (required) and CIN (optional); Finish sends
-  `verification`; `POST /vendor/sellers` → 201, seller `pending_approval`,
-  `metadata.verification` PAN/GSTIN `pass` from the stub provider, Google
-  identity linked to the new member.
-- After Finish the wizard logs out and returns to `/login`; signing in again
-  goes to `/store-select`.
-
-### Commits this session
-
-| Commit | Change |
-| --- | --- |
-| `34e1d1238` | Google button, `/auth/callback` page, email passed from the token to onboarding |
-| `ad2c9cac1` | `GET /vendor/sellers` returns an empty list (not 401) for a token without a member, plus integration test |
-| `c451e942a` | PAN/GSTIN/CIN on the onboarding company step (required step), `verification` on submit, store email prefill |
-
-Docs: `docs/GOOGLE-SIGN-IN.md` (new),
-`apps/docs/user-guide/vendor/onboarding.mdx`, `apps/docs/references/api/vendor/sellers/create-seller.mdx`,
-`.../list-sellers.mdx`, `apps/docs/references/configuration.mdx`, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`,
-`CLAUDE.md` (simplified state tracking), this file.
+- Google sign-in → `/auth/callback` → `/onboarding` (Google email prefilled) → seller created.
+- Email/password: register → `GET /vendor/sellers` 200 before onboarding → seller created → sign in again, token carries the member and lists the store.
+- Company step: PAN + GSTIN required (block on failure), CIN optional.
+- Payment step, country India: account number (9–18 digits) + IFSC, both
+  validated in the form; sent as `verification.bank` (recorded, never blocks;
+  decision 27 Dec) and stored as `payment_details.account_number` and
+  `routing_number` (IFSC is the Indian routing code; no migration).
+- Test values: PAN `ABCPE1234F`, GSTIN `27ABCPE1234F1ZB`, account `123456789012`, IFSC `HDFC0001234`.
+- Dev DB now holds test sellers `TEST` and `T091 Bank Check` (pending approval).
 
 ### Not verified
 
-- The new `seller.spec.ts` case: the local integration suite cannot boot
-  (unbuilt `@mercurjs/magento2-connector-plugin`; `.env.test` points at port
-  5432 while the dev DB is on 5433). First run will be CI.
-- Email/password sign-in was not re-tested after the changes.
-
-### Working tree at handoff
-
-Clean apart from `bun.lock`, `logs/` and `apps/storefront/AGENTS.md`, which predate this work and were left alone.
+- CI result for the new `http/seller/vendor/seller.spec.ts` case (local
+  integration suite cannot boot; see Current state). `gh` is not signed in on
+  this machine, so check CI on GitHub.
+- The India payment step was checked through the API, not clicked through in
+  the browser.
 
 ### Next steps
 
-1. Get the pull request reviewed and merged.
-2. Watch CI for `http/seller/vendor/seller.spec.ts`.
-3. Payment step: replace IBAN/SWIFT with account number + IFSC for India and
-   send `verification.bank`.
+1. Merge `feat/t-091-india-bank-details`.
+2. Decisions needed (vault D-42): Q7 real PAN/GST provider and outage
+   behaviour; where failed check attempts are stored; Q1–3 confirmed by the
+   product owner.
+3. Staging: Google redirect URI + `GOOGLE_*` env values.
 4. Debug-mode errors: surface the real Google callback failure reason
    (today a bare 401; reason only in the API log as `info: fetch failed`).
-5. Staging: Google redirect URI + `GOOGLE_*` env values.
-6. Vault: set T-091 to in_progress with progress; record the open decisions
-   (who gets Google sign-in, buyer accounts, PAN/GST provider) in
-   `PM/Decisions Log.md`.
-7. Fix local integration-test boot (see `chore/validation-infra`).
+5. Fix local integration-test boot (see `chore/validation-infra`).
 
 ### Gotchas
 
