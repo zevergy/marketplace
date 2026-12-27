@@ -3994,7 +3994,10 @@
         "accountNumber": "Account number",
         "achRoutingNumber": "ACH routing number",
         "iban": "IBAN",
-        "swiftBic": "SWIFT / BIC"
+        "swiftBic": "SWIFT / BIC",
+        "ifsc": "IFSC",
+        "accountNumberInvalid": "Enter the account number, 9 to 18 digits",
+        "ifscInvalid": "Enter a valid 11-character IFSC, for example HDFC0001234"
       },
       "validation": {
         "nameRequired": "Please enter a name",
