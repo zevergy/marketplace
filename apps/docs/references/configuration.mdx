@@ -70,6 +70,9 @@ The starter (`apps/api` and projects created with `create-mercur-app`) reads:
 | `COOKIE_SECRET` | Cookie signing secret | `supersecret` (change in production) |
 | `FILE_BACKEND_URL` | Public origin baked into uploaded file URLs | `http://localhost:9000/static` |
 | `MERCUR_VENDOR_URL` | Vendor dashboard base URL used in member invite links | `""`; can also be set via the seller module's `vendor_url` option |
+| `GOOGLE_CLIENT_ID` | OAuth client ID for "Continue with Google" on the vendor login | Unset (Google sign-in off) |
+| `GOOGLE_CLIENT_SECRET` | OAuth client secret for the same client | Unset (Google sign-in off) |
+| `GOOGLE_CALLBACK_URL` | Vendor panel callback page, for example `http://localhost:7002/auth/callback`. Must match an authorised redirect URI on the Google client exactly | Unset (Google sign-in off) |
 | `MERCUR_DEV_CODEGEN` | Set to `"false"` to skip automatic type generation on dev startup | `"true"` |
 | `NODE_ENV` | Environment selection | `development` |
 

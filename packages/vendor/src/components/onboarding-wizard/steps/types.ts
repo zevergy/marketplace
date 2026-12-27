@@ -8,4 +8,5 @@ export type StepProps<TValues extends StepSubmission = StepSubmission> = {
   onSkip?: () => void;
   isLast: boolean;
   isPending?: boolean;
+  memberEmail?: string;
 };

@@ -10,6 +10,7 @@ import {
   sdk,
   setAuthToken,
 } from "../../lib/client";
+import { debug } from "../../lib/debug";
 
 export const useSignInWithEmailPass = (
   options?: UseMutationOptions<
@@ -36,6 +37,52 @@ export const useSignInWithEmailPass = (
     },
     onSuccess: async (data, variables, context) => {
       options?.onSuccess?.(data, variables, context);
+    },
+    ...options,
+  });
+};
+
+export const useStartGoogleSignIn = (
+  options?: UseMutationOptions<{ location: string }, ClientError, void>,
+) => {
+  return useMutation({
+    mutationFn: async () => {
+      const data = (await sdk.auth.$actorType.$authProvider.mutate({
+        $actorType: "member",
+        $authProvider: "google",
+      })) as { location?: string };
+
+      if (!data.location) {
+        throw new Error("Google sign-in is not available");
+      }
+
+      debug("auth", "google sign-in started, redirecting");
+      return { location: data.location };
+    },
+    ...options,
+  });
+};
+
+export const useCompleteGoogleSignIn = (
+  options?: UseMutationOptions<
+    { token: string },
+    ClientError,
+    Record<string, string>
+  >,
+) => {
+  return useMutation({
+    mutationFn: async (params) => {
+      const data = (await sdk.auth.$actorType.$authProvider.callback.query({
+        $actorType: "member",
+        $authProvider: "google",
+        ...params,
+      })) as { token: string };
+
+      clearSellerId();
+      setAuthToken(data.token);
+      debug("auth", "google sign-in complete, token stored");
+
+      return data;
     },
     ...options,
   });

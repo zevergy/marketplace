@@ -38,8 +38,8 @@ bun run test:integration:tests       # Run integration tests
 - `packages/registry` - Private workspace for the Mercur blocks registry
 - `packages/plugins/stripe-connector` - Stripe connector plugin: Stripe payment provider, Stripe Connect payout provider, admin and vendor Stripe screens
 - `apps/api` - Starter Medusa server wired to `@mercurjs/core`
-- `apps/admin-test` - Starter admin Vite app (port 7000)
-- `apps/vendor` - Starter vendor Vite app (port 7001)
+- `apps/admin-test` - Starter admin Vite app (port 7001 via `bun run dev` / `scripts/dev.sh`)
+- `apps/vendor` - Starter vendor Vite app (port 7002 via `bun run dev` / `scripts/dev.sh`; the Google OAuth redirect URI uses this port)
 - `apps/docs` - Documentation site (Mintlify)
 - `integration-tests` - Cross-package Jest integration suites
 
@@ -91,87 +91,48 @@ When the user asks to test a worktree (e.g. "test this worktree", "run this work
 Before writing code:
 
 1. Confirm the working directory with `pwd`.
-2. Read `claude-progress.md` for the latest verified state and next step.
-3. List `docs/specs/` and pick the highest-priority unfinished spec
-   (lowest `priority` value, `status` not `passing`).
+2. Read `session-handoff.md` for the current state, blockers and next step.
+3. Read the ZEVERGY-Vault task note for the task you are on
+   (`../ZEVERGY-Vault/Tasks/T-xxx ....md`): scope, "Done when" and progress.
 4. Review recent commits with `git log --oneline -5`.
-5. Run the end-to-end verification before starting new work.
+5. If the baseline build is broken, fix that first. Do not stack new work on
+   top of a broken starting state.
 
-If baseline verification is already failing, fix that first. Do not stack new
-spec work on top of a broken starting state.
+## Where state lives
+
+One home per kind of fact. Do not copy it elsewhere.
+
+| Question | Home |
+| --- | --- |
+| Status of a task, what is done and left | ZEVERGY-Vault task note in `Tasks/` |
+| What is decided or still open | ZEVERGY-Vault `PM/Decisions Log.md` (never mark anything Decided) |
+| Where the last session stopped, blockers, gotchas | `session-handoff.md` (this repo) |
+| How a feature works | Docs in `docs/` and `apps/docs/` |
 
 ## Working Rules
 
-- Work on one spec at a time.
-- Do not mark a spec `passing` just because code was added.
-- Keep changes within the selected spec scope unless a blocker forces a
-  narrow supporting fix.
+- Work on one task at a time and stay within its scope unless a blocker forces
+  a narrow supporting fix.
+- Do not mark work done just because code was added: the verification must
+  have run.
 - Do not silently change verification rules during implementation.
 - Prefer durable repo artifacts over chat summaries.
 
-## Required Artifacts
-
-- `docs/specs/SPEC-*.md`: source of truth for feature/spec state (see schema below)
-- `claude-progress.md`: session log and current verified status
-- `session-handoff.md`: optional compact handoff for larger sessions
-
-### `docs/specs/SPEC-*.md`
-
-The spec tracker. One Markdown file per spec, each owning a single feature or
-scoped product area. Specs replace the old `feature_list.json` and live at
-`docs/specs/SPEC-<NNN>-<kebab-slug>.md`.
-
-**How to use it:**
-
-1. Each spec is its own file under `docs/specs/`.
-2. Every spec starts with YAML frontmatter and a `# SPEC-<NNN> Title` heading.
-3. Frontmatter fields:
-   - `status` — one of `not_started`, `in_progress`, `blocked`, `passing`,
-     `live` (use `live` for canonical product specs that are an ongoing
-     contract rather than a one-shot feature)
-   - `canonical` — boolean; `true` if this is the canonical owner of the area
-   - `priority` — integer, lower = higher priority (optional for `live` specs)
-   - `area` — which part of the app (e.g. `"chat"`, `"import"`, `"search"`)
-   - `created` — ISO date (YYYY-MM-DD)
-   - `last_updated` — ISO date (YYYY-MM-DD)
-4. Required body sections (mirroring the old JSON schema):
-   - **User-Visible Behavior** — what the user should see when it works
-   - **Verification** — step-by-step instructions to confirm it works
-   - **Evidence** — recorded proof that verification passed (filled in by the agent)
-   - **Notes** — any extra context
-
-Canonical product specs (e.g. `SPEC-014`) may use a richer body (Product Scope,
-User Experience, Endpoint Contracts, etc.) instead of the simple
-Verification/Evidence/Notes shape — pick the shape that fits the spec.
-
-**Status rules:**
-
-- `not_started` — hasn't been touched
-- `in_progress` — the one spec currently being worked on (only one at a time)
-- `blocked` — can't proceed due to a documented issue
-- `passing` — verification passed and evidence is recorded
-- `live` — canonical, ongoing contract (no terminal "done" state)
-
-The agent must only have one spec `in_progress` at a time.
-
 ## Definition Of Done
 
-A spec is done only when all of the following are true:
-
 - the target behavior is implemented
-- the required verification actually ran
-- all packages are built
-- evidence is recorded in the spec file's **Evidence** section (and noted in
-  `claude-progress.md` if appropriate)
-- the spec's frontmatter `status` is set to `passing` and `last_updated` is bumped
+- the verification actually ran, and the evidence is in the vault task note
+- `bun run build` passes
+- docs that describe the changed behavior are updated
 - the repository remains restartable from the standard startup path
 
 ## End Of Session
 
-Before ending a session:
-
-1. Update `claude-progress.md`.
-2. Update the relevant `docs/specs/SPEC-*.md` files (status, evidence, `last_updated`).
-3. Record any unresolved risk or blocker.
-4. Commit with a descriptive message once the work is in a safe state.
-5. Leave the repo clean enough for the next session
+1. Rewrite `session-handoff.md`: current state, what changed, what is not
+   verified, blockers, next steps. Keep it short; git history keeps the past.
+2. Write back to ZEVERGY-Vault on a branch from its `origin/main`, then open a
+   pull request (the curator merges): update the task note (status `todo` /
+   `in-progress` / `review` / `done` plus a dated progress section), add new
+   open questions to `PM/Decisions Log.md`, add a short entry to
+   `Ledger/progress.md`.
+3. Commit once the work is in a safe state.

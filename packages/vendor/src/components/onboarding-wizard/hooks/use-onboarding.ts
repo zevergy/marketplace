@@ -4,6 +4,7 @@ import { toast } from "@medusajs/ui";
 import type { OnboardingStep } from "@mercurjs/dashboard-shared";
 
 import { useCreateSellerAccount, useLogout } from "@hooks/api";
+import { debug } from "@lib/debug";
 import { queryClient } from "@lib/query-client";
 import type { StepSubmission } from "../steps/types";
 
@@ -27,6 +28,9 @@ type AddressData = {
 };
 
 type CompanyData = {
+  pan: string;
+  gstin: string;
+  cin?: string;
   corporate_name?: string;
   registration_number?: string;
   tax_id?: string;
@@ -94,6 +98,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
     const addressData = valuesOf("address") as AddressData | undefined;
     const companyData = valuesOf("company") as CompanyData | undefined;
     const paymentData = valuesOf("payment") as PaymentData | undefined;
+    if (!companyData) return;
 
     const hasCompanyData =
       companyData?.corporate_name ||
@@ -109,6 +114,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
 
     try {
       setIsSubmitting(true);
+      debug("onboarding", "creating seller", { steps: Object.keys(stepData) });
 
       const result = await createSeller({
         name: storeData.name,
@@ -120,6 +126,11 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
         last_name: registerDraft.last_name,
         currency_code: storeData.currency_code.toLowerCase(),
         description: storeData.description || undefined,
+        verification: {
+          pan: companyData.pan,
+          gstin: companyData.gstin,
+          cin: companyData.cin || undefined,
+        },
         ...(Object.keys(additionalData).length
           ? { additional_data: additionalData }
           : {}),
@@ -156,6 +167,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
       });
 
       sellerIdRef.current = result.seller.id;
+      debug("onboarding", "seller created, logging out to refresh token", { sellerId: result.seller.id });
 
       // Force a fresh login so the new member_id lands in the JWT.
       try {
@@ -169,6 +181,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
 
       navigate("/login", { replace: true });
     } catch (error) {
+      debug("onboarding", "seller creation failed", error);
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setIsSubmitting(false);
@@ -181,6 +194,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
         await createSellerWithAllData();
         return;
       }
+      debug("onboarding", `step ${index} -> ${index + 1}`);
       setCurrentStep(index + 1);
       setFurthestStep((prev) => Math.max(prev, index + 1));
     },
@@ -189,6 +203,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
 
   const submitStep = useCallback(
     async (index: number, data: StepSubmission) => {
+      debug("onboarding", `submit step "${steps[index].id}"`);
       stepDataRef.current[steps[index].id] = data;
       await advance(index);
     },
@@ -197,6 +212,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
 
   const skipStep = useCallback(
     async (index: number) => {
+      debug("onboarding", `skip step "${steps[index].id}"`);
       stepDataRef.current[steps[index].id] = null;
       await advance(index);
     },
@@ -204,6 +220,7 @@ export const useOnboarding = (memberEmail: string, steps: OnboardingStep[]) => {
   );
 
   const goBack = useCallback(() => {
+    debug("onboarding", "step back");
     setCurrentStep((prev) => Math.max(0, prev - 1));
   }, []);
 

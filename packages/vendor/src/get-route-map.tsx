@@ -1722,6 +1722,13 @@ export function getRouteMap({
               },
             },
             {
+              path: "/auth/callback",
+              lazy: async () => {
+                const { AuthCallbackPage } = await import("./pages/auth-callback");
+                return { Component: AuthCallbackPage };
+              },
+            },
+            {
               path: "/reset-password",
               lazy: () => import("./pages/reset-password"),
             },

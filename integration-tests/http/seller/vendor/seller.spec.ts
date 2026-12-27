@@ -5,9 +5,14 @@ import {
   createAdminUser,
 } from "../../../helpers/create-admin-user"
 import { createSellerUser } from "../../../helpers/create-seller-user"
-import { SellerRole } from "@mercurjs/types"
+import { MercurModules, SellerRole } from "@mercurjs/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createProductsWorkflow } from "@mercurjs/core/workflows"
+import {
+  VALID_GSTIN,
+  VALID_PAN,
+  VALID_REGISTRATION_VERIFICATION,
+} from "../../../helpers/registration-verification"
 
 jest.setTimeout(50000)
 
@@ -101,6 +106,7 @@ medusaIntegrationTestRunner({
               email: "newvendor@test.com",
               member_email: "newvendor-member@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headers
           )
@@ -125,6 +131,7 @@ medusaIntegrationTestRunner({
               email: "awesomevendor@test.com",
               member_email: "awesomevendor-member@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headers
           )
@@ -143,6 +150,7 @@ medusaIntegrationTestRunner({
               email: "pendingvendor@test.com",
               member_email: "pendingvendor-member@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headers
           )
@@ -161,6 +169,7 @@ medusaIntegrationTestRunner({
               email: "membercheck@test.com",
               member_email: "membercheck-member@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headers
           )
@@ -204,6 +213,7 @@ medusaIntegrationTestRunner({
               email: "addressvendor@test.com",
               member_email: "addressvendor-member@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
               address: {
                 first_name: "John",
                 last_name: "Doe",
@@ -227,6 +237,7 @@ medusaIntegrationTestRunner({
               name: "Second Store",
               email: "second-store@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headersA
           )
@@ -251,6 +262,7 @@ medusaIntegrationTestRunner({
                 email: "noname@test.com",
                 member_email: "noname-member@test.com",
                 currency_code: "usd",
+                verification: VALID_REGISTRATION_VERIFICATION,
               },
               headers
             )
@@ -269,6 +281,7 @@ medusaIntegrationTestRunner({
                 name: "No Email Vendor",
                 member_email: "noemail-member@test.com",
                 currency_code: "usd",
+                verification: VALID_REGISTRATION_VERIFICATION,
               },
               headers
             )
@@ -287,6 +300,7 @@ medusaIntegrationTestRunner({
                 name: "No Currency Vendor",
                 email: "nocurrency@test.com",
                 member_email: "nocurrency-member@test.com",
+                verification: VALID_REGISTRATION_VERIFICATION,
               },
               headers
             )
@@ -305,6 +319,7 @@ medusaIntegrationTestRunner({
                 name: "No Member Email Vendor",
                 email: "nomemberemail@test.com",
                 currency_code: "usd",
+                verification: VALID_REGISTRATION_VERIFICATION,
               },
               headers
             )
@@ -324,6 +339,7 @@ medusaIntegrationTestRunner({
                 email: "not-an-email",
                 member_email: "bademail-member@test.com",
                 currency_code: "usd",
+                verification: VALID_REGISTRATION_VERIFICATION,
               },
               headers
             )
@@ -339,6 +355,7 @@ medusaIntegrationTestRunner({
               name: "Second Alpha Store",
               email: "second-alpha@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headersA
           )
@@ -356,6 +373,7 @@ medusaIntegrationTestRunner({
               name: "Ownership Check Store",
               email: "ownership-check@test.com",
               currency_code: "usd",
+              verification: VALID_REGISTRATION_VERIFICATION,
             },
             headersA
           )
@@ -381,6 +399,132 @@ medusaIntegrationTestRunner({
         })
       })
 
+      describe("POST /vendor/sellers verification checks", () => {
+        // NOTE: HTTP integration specs need a database; this block is unverified.
+        const body = (email: string, verification: Record<string, unknown>) => ({
+          name: "Checked Vendor",
+          email,
+          member_email: `member-${email}`,
+          currency_code: "usd",
+          verification,
+        })
+        const sellersWithEmail = async (email: string) =>
+          appContainer
+            .resolve<any>(MercurModules.SELLER)
+            .listSellers({ email })
+
+        it("rejects an invalid PAN and creates no seller", async () => {
+          const { headers } = await createUnregisteredToken()
+          const email = "badpan@test.com"
+
+          const response = await api
+            .post(
+              `/vendor/sellers`,
+              body(email, { pan: "NOTAPAN", gstin: VALID_GSTIN }),
+              headers
+            )
+            .catch((e) => e.response)
+
+          expect(response.status).toEqual(400)
+          expect(await sellersWithEmail(email)).toHaveLength(0)
+        })
+
+        it("rejects a GSTIN that embeds a different PAN and creates no seller", async () => {
+          const { headers } = await createUnregisteredToken()
+          const email = "mismatch@test.com"
+
+          const response = await api
+            .post(
+              `/vendor/sellers`,
+              body(email, { pan: "AAACR5055K", gstin: VALID_GSTIN }),
+              headers
+            )
+            .catch((e) => e.response)
+
+          expect(response.status).toEqual(400)
+          expect(await sellersWithEmail(email)).toHaveLength(0)
+        })
+
+        it("creates the seller and records PAN and GSTIN as pass for a valid pair", async () => {
+          const { headers } = await createUnregisteredToken()
+
+          const response = await api.post(
+            `/vendor/sellers`,
+            body("validpair@test.com", { pan: VALID_PAN, gstin: VALID_GSTIN }),
+            headers
+          )
+
+          expect(response.status).toEqual(201)
+          const [seller] = await sellersWithEmail("validpair@test.com")
+          expect(seller.metadata.verification.PAN).toEqual(
+            expect.objectContaining({ outcome: "pass", source: "stub" })
+          )
+          expect(seller.metadata.verification.GSTIN.outcome).toEqual("pass")
+        })
+
+        it("creates the seller and records a bad CIN as fail", async () => {
+          const { headers } = await createUnregisteredToken()
+
+          const response = await api.post(
+            `/vendor/sellers`,
+            body("badcin@test.com", {
+              pan: VALID_PAN,
+              gstin: VALID_GSTIN,
+              cin: "NOTACIN",
+            }),
+            headers
+          )
+
+          expect(response.status).toEqual(201)
+          const [seller] = await sellersWithEmail("badcin@test.com")
+          expect(seller.metadata.verification.CIN.outcome).toEqual("fail")
+        })
+
+        it("refuses metadata.verification on create and on update", async () => {
+          const { headers } = await createUnregisteredToken()
+          const create = await api
+            .post(
+              `/vendor/sellers`,
+              {
+                ...body("reserved@test.com", VALID_REGISTRATION_VERIFICATION),
+                metadata: { verification: {} },
+              },
+              headers
+            )
+            .catch((e) => e.response)
+          expect(create.status).toEqual(400)
+
+          const update = await api
+            .post(
+              `/vendor/sellers/${sellerA.id}`,
+              { metadata: { verification: { PAN: { outcome: "pass" } } } },
+              headersA
+            )
+            .catch((e) => e.response)
+          expect(update.status).toEqual(400)
+        })
+
+        it("keeps stored verification results across a plain metadata update", async () => {
+          const service = appContainer.resolve<any>(MercurModules.SELLER)
+          await service.updateSellers({
+            id: sellerA.id,
+            metadata: { verification: { PAN: { outcome: "pass" } } },
+          })
+
+          const response = await api.post(
+            `/vendor/sellers/${sellerA.id}`,
+            { metadata: { note: "x" } },
+            headersA
+          )
+
+          expect(response.status).toEqual(200)
+          expect(response.data.seller.metadata).toEqual({
+            verification: { PAN: { outcome: "pass" } },
+            note: "x",
+          })
+        })
+      })
+
       describe("GET /vendor/sellers", () => {
         it("should list seller_members for authenticated member", async () => {
           const response = await api.get(`/vendor/sellers`, headersA)
@@ -389,6 +533,16 @@ medusaIntegrationTestRunner({
           expect(response.data.seller_members).toBeDefined()
           expect(Array.isArray(response.data.seller_members)).toBe(true)
           expect(response.data.seller_members.length).toBeGreaterThanOrEqual(1)
+        })
+
+        it("should return an empty list for a member who has no seller yet", async () => {
+          const { headers } = await createUnregisteredToken()
+
+          const response = await api.get(`/vendor/sellers`, headers)
+
+          expect(response.status).toEqual(200)
+          expect(response.data.seller_members).toEqual([])
+          expect(response.data.count).toEqual(0)
         })
 
         it("should return count, offset, limit", async () => {

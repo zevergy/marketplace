@@ -27,6 +27,8 @@ import {
   resolveSellerRegionIdsStep,
   validateInvitedMemberStep,
   validateSellerRegionLinksStep,
+  verifyRegistrationIdentifiersStep,
+  recordCompanyChecksStep,
 } from "../steps"
 import { SellerWorkflowEvents } from "../../events"
 import { updateSellerAddressWorkflow } from "./update-seller-address"
@@ -46,6 +48,13 @@ type CreateSellerAccountWorkflowInput = {
   professional_details?: UpdateProfessionalDetailsDTO
   payment_details?: UpdatePaymentDetailsDTO
   region_ids?: string[]
+  /** Optional here so seed scripts work; the route enforces it. */
+  verification?: {
+    pan: string
+    gstin: string
+    cin?: string
+    bank?: { account_number: string; ifsc: string }
+  }
 } & AdditionalData
 
 export const createSellerAccountWorkflow = createWorkflow(
@@ -55,12 +64,48 @@ export const createSellerAccountWorkflow = createWorkflow(
       input,
     })
 
-    const sellerData = transform(input, ({ seller }) => [
+    const baseSellerData = transform(input, ({ seller }) => [
       { ...seller, status: SellerStatus.PENDING_APPROVAL },
     ])
 
+    // PAN and GSTIN checks run before any write: a fail or pending result
+    // leaves no seller (spec 6.2, 6.3, C-12).
+    const verifiedSellerData = when(
+      "verify-identifiers",
+      input,
+      ({ verification }) => !!verification
+    ).then(() =>
+      verifyRegistrationIdentifiersStep({
+        sellerData: baseSellerData,
+        verification: transform(input, ({ verification }) => ({
+          pan: verification!.pan,
+          gstin: verification!.gstin,
+        })),
+      })
+    )
+
+    const sellerData = transform(
+      { baseSellerData, verifiedSellerData },
+      ({ baseSellerData, verifiedSellerData }) =>
+        verifiedSellerData ?? baseSellerData
+    )
+
     const sellers = createSellersStep(sellerData)
     const seller = transform({ sellers }, ({ sellers }) => sellers[0])
+
+    when("record-company-checks", input, ({ verification }) => !!verification).then(
+      () => {
+        recordCompanyChecksStep(
+          transform({ seller, input }, ({ seller, input }) => ({
+            seller_id: seller.id,
+            verification: {
+              cin: input.verification!.cin,
+              bank: input.verification!.bank,
+            },
+          }))
+        )
+      }
+    )
 
     const regionLinks = resolveSellerRegionIdsStep({
       requests: transform({ seller, input }, ({ seller, input }) => [

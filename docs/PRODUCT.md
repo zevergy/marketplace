@@ -14,6 +14,7 @@ The product has three audiences:
 
 ### Multi-Vendor Sellers
 - Seller account creation, approval, suspension, unsuspend, and termination workflows. Account status is one of `pending_approval`, `open`, `suspended`, or `terminated`.
+- **Self-registration** (behind the `seller_registration` flag) — sellers sign up with email/password or Google, then run the onboarding wizard. PAN and GSTIN are checked before the seller is created (stub provider today); results are kept on `metadata.verification`. See `docs/GOOGLE-SIGN-IN.md`.
 - Seller profile with name, slug, description, address, professional details, payment details, and metadata.
 - **Scheduled closures** — a seller can set `closed_from` / `closed_to` to temporarily go offline (storefront unavailable, no new orders) without changing account status; the store auto-resumes once `closed_to` passes.
 - **Premium sellers** — an operator-only `is_premium` flag used by the storefront for featured placement, badges, and priority curation (vendors cannot self-designate).

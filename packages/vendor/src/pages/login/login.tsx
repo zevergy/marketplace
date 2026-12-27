@@ -12,7 +12,11 @@ import { WidgetZone } from "@mercurjs/dashboard-shared";
 import { Form } from "@components/common/form";
 import AvatarBox from "@components/common/logo-box/avatar-box";
 import { AuthLayout } from "@components/layout/auth-layout";
-import { useFeatureFlags, useSignInWithEmailPass } from "@hooks/api";
+import {
+  useFeatureFlags,
+  useSignInWithEmailPass,
+  useStartGoogleSignIn,
+} from "@hooks/api";
 import { isFetchError } from "@lib/is-fetch-error";
 import config from "virtual:mercur/config";
 
@@ -69,6 +73,20 @@ const LoginForm = () => {
   });
 
   const { mutateAsync, isPending } = useSignInWithEmailPass();
+  const { mutateAsync: startGoogle, isPending: isGooglePending } =
+    useStartGoogleSignIn();
+
+  const handleGoogle = async () => {
+    try {
+      const { location } = await startGoogle();
+      window.location.href = location;
+    } catch (error) {
+      form.setError("root.serverError", {
+        type: "manual",
+        message: (error as Error).message,
+      });
+    }
+  };
 
   const handleSubmit = form.handleSubmit(async ({ email, password }) => {
     await mutateAsync(
@@ -157,6 +175,16 @@ const LoginForm = () => {
         </div>
         <Button className="w-full" type="submit" isLoading={isPending}>
           {t("login.submit")}
+        </Button>
+        <Button
+          className="w-full"
+          type="button"
+          variant="secondary"
+          isLoading={isGooglePending}
+          onClick={handleGoogle}
+          data-testid="login-google-button"
+        >
+          {t("login.google.continue")}
         </Button>
       </form>
     </Form>
