@@ -7,7 +7,11 @@ description: "Register a new seller account with its first member."
 Creates a seller account, optionally with an initial address, professional details, and payment details.
 
 <Note>
-  This is a public route: no `Authorization` or `x-seller-id` header is required. When called without an authenticated member, `member_email` is required so the owner member can be created.
+  Send the bearer token returned by `/auth/member/{provider}` (email/password registration or Google sign-in). The token does not need a member yet, and no `x-seller-id` header is required. When the token has no member, `member_email` is required so the owner member can be created.
+</Note>
+
+<Note>
+  The route only works when the `seller_registration` feature flag is on. Otherwise it answers `400` with `Seller self-registration is not enabled.`
 </Note>
 
 ## Body parameters
@@ -87,8 +91,24 @@ Creates a seller account, optionally with an initial address, professional detai
   </Expandable>
 </ParamField>
 
+<ParamField body="verification" type="object" required>
+  Identifiers checked before the seller is created. Values are trimmed and uppercased. An invalid PAN, or a GSTIN that does not embed the PAN, rejects the request and no seller is created. CIN and bank results are recorded but do not block. Results are stored on `metadata.verification` and cannot be written by callers.
+  <Expandable title="properties">
+    <ParamField body="pan" type="string" required>Permanent Account Number, for example `ABCPE1234F`.</ParamField>
+    <ParamField body="gstin" type="string" required>15-character GSTIN. Characters 3 to 12 must be the PAN.</ParamField>
+    <ParamField body="cin" type="string">Corporate Identification Number.</ParamField>
+    <ParamField body="bank" type="object">
+      Bank account to check.
+      <Expandable title="properties">
+        <ParamField body="account_number" type="string" required>Account number, 9 to 18 digits.</ParamField>
+        <ParamField body="ifsc" type="string" required>IFSC code.</ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
 <ParamField body="metadata" type="object">
-  Custom key-value pairs.
+  Custom key-value pairs. The `verification` key is reserved.
 </ParamField>
 
 <ParamField body="additional_data" type="object">
@@ -111,6 +131,7 @@ Creates a seller account, optionally with an initial address, professional detai
 <RequestExample>
 ```bash cURL
 curl -X POST 'http://localhost:9000/vendor/sellers' \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "Acme Store",
@@ -118,7 +139,8 @@ curl -X POST 'http://localhost:9000/vendor/sellers' \
     "currency_code": "usd",
     "member_email": "owner@acme.com",
     "first_name": "Jane",
-    "last_name": "Doe"
+    "last_name": "Doe",
+    "verification": { "pan": "ABCPE1234F", "gstin": "27ABCPE1234F1ZB" }
   }'
 ```
 
@@ -130,6 +152,7 @@ const { seller } = await client.vendor.sellers.mutate({
   member_email: "owner@acme.com",
   first_name: "Jane",
   last_name: "Doe",
+  verification: { pan: "ABCPE1234F", gstin: "27ABCPE1234F1ZB" },
 })
 ```
 </RequestExample>

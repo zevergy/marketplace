@@ -8,16 +8,16 @@ description: "Set up your store step by step when you first join the marketplace
 
 ## Overview
 
-Onboarding is the short setup wizard you run the first time you create a store. It has four steps: "Store Details", "Address", "Company Details", and "Payment Details". The address, company, and payment steps can be skipped and completed later from your store settings.
+Onboarding is the short setup wizard you run the first time you create a store. It has four steps: "Store Details", "Address", "Company Details", and "Payment Details". The address and payment steps can be skipped and completed later from your store settings. The company step is required, because the marketplace checks your PAN and GSTIN before it creates the store.
 
-You reach onboarding after accepting an invitation or creating a new store. You can also start it for an additional store by clicking your store name in the upper left corner and choosing "Add new store".
+You reach onboarding after signing up (with email and password, or with "Continue with Google" on the login page), after accepting an invitation, or when creating a new store. You can also start it for an additional store by clicking your store name in the upper left corner and choosing "Add new store".
 
 ## Step 1: Store Details
 
 Enter the essentials for your store:
 
 1. Enter a "Name".
-2. Enter an "Email". This is the public contact email for your store.
+2. Enter an "Email". This is the public contact email for your store. It starts as the email you signed in with; change it if your store uses a different one.
 3. Optionally enter a "Handle". The handle becomes the URL slug for your store. Leave it empty to generate one from the name.
 4. Select a "Currency".
 5. Click "Continue".
@@ -41,10 +41,16 @@ Enter your business address:
 
 ## Step 3: Company Details
 
-Enter your business details if you are registering as a company:
+Enter your tax identifiers and business details:
 
-1. Optionally enter "Company", "Registration number", and "Tax ID".
-2. Click "Continue", or click "Skip".
+1. Enter your "PAN", for example ABCPE1234F.
+2. Enter your "GSTIN". It is 15 characters long, and characters 3 to 12 are your PAN.
+3. Optionally enter your "CIN", "Company", "Registration number", and "Tax ID".
+4. Click "Continue". This step cannot be skipped.
+
+<Note>
+  The PAN and GSTIN are checked when you finish the wizard. If either check fails, the store is not created and an error explains which one failed. Go back to "Company Details", correct the value, and click "Finish" again.
+</Note>
 
 {/* screenshot: /onboarding wizard, Company Details step */}
 
@@ -57,13 +63,13 @@ Tell the marketplace how you want to receive payouts:
 3. Enter your bank details. These depend on your country:
    - For the United States: "Account number" and "ACH routing number".
    - For other countries: "IBAN", "Account number", and "SWIFT / BIC".
-4. Click "Complete setup", or click "Skip".
+4. Click "Finish", or click "Skip".
 
 {/* screenshot: /onboarding wizard, Payment Details step */}
 
 ## After onboarding
 
-Your store account is created with a "Pending" status while the marketplace reviews it. You are notified by email once the review is done. In the meantime, you can select your store and continue setting it up. If any required information is still missing, a "Complete profile" block shows what is needed.
+Your store account is created with a "Pending" status while the marketplace reviews it. You are signed out once and sent back to the login page; sign in again (the same way you signed up) to open your new store. You are notified by email once the review is done. In the meantime, you can select your store and continue setting it up. If any required information is still missing, a "Complete profile" block shows what is needed.
 
 {/* screenshot: Application submitted confirmation screen */}
 

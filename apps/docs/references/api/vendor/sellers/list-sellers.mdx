@@ -10,6 +10,10 @@ Returns the member's seller memberships (excluding terminated sellers), each wit
   This route requires only the `Authorization` header (no `x-seller-id`) since it is used before a seller is selected.
 </Note>
 
+<Note>
+  A token without a member (for example right after Google sign-in, before onboarding) gets an empty list with `count: 0`, not `401`. The dashboard clients drop the token on any `401`, so onboarding relies on this.
+</Note>
+
 ## Query parameters
 
 <ParamField query="limit" type="number" default="50">

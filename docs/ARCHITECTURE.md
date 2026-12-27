@@ -64,6 +64,7 @@ The Medusa plugin that holds all marketplace business logic. Wired into the API 
 - **Subscribers** (`src/subscribers/`): react to Medusa and Mercur events (order split, payment capture split, payout webhooks). Core ships no scheduled jobs; integrations such as the Stripe connector plugin bring their own.
 - **API routes** (`src/api/`): `admin/*` (marketplace operator), `vendor/*` (seller-scoped), plus hooks, middlewares, query configs, and validators.
 - **Auth/RBAC**: `withMercur()` auto-registers a roles module so vendor scoping works out of the box.
+- **Seller sign-in**: emailpass always; Google is added by `googleAuthModule()` when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_CALLBACK_URL` are set. `POST /vendor/sellers` runs PAN/GSTIN checks (`utils/verification`) before creating the seller. Flow and pages: `docs/GOOGLE-SIGN-IN.md`.
 
 ### `packages/cli` — `mercurjs` command
 Scaffolds and operates projects. Key commands:
