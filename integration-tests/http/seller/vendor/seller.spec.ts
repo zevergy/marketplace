@@ -535,6 +535,16 @@ medusaIntegrationTestRunner({
           expect(response.data.seller_members.length).toBeGreaterThanOrEqual(1)
         })
 
+        it("should return an empty list for a member who has no seller yet", async () => {
+          const { headers } = await createUnregisteredToken()
+
+          const response = await api.get(`/vendor/sellers`, headers)
+
+          expect(response.status).toEqual(200)
+          expect(response.data.seller_members).toEqual([])
+          expect(response.data.count).toEqual(0)
+        })
+
         it("should return count, offset, limit", async () => {
           const response = await api.get(`/vendor/sellers`, headersA)
 

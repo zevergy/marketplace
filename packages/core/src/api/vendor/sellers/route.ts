@@ -19,11 +19,16 @@ export const GET = async (
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const memberId = req.auth_context?.actor_id
 
+  // Onboarding calls this before the member exists. A 401 here makes the
+  // dashboard client drop the token, so answer with an empty list instead.
   if (!memberId) {
-    throw new MedusaError(
-      MedusaError.Types.UNAUTHORIZED,
-      "You must be authenticated to access seller information."
-    )
+    res.json({
+      seller_members: [],
+      count: 0,
+      offset: req.queryConfig.pagination?.skip ?? 0,
+      limit: req.queryConfig.pagination?.take ?? 0,
+    })
+    return
   }
 
   const { data: sellerMembers, metadata } = await query.graph({
