@@ -480,6 +480,66 @@ medusaIntegrationTestRunner({
           expect(seller.metadata.verification.CIN.outcome).toEqual("fail")
         })
 
+        const indiaBankBody = (email: string, ifsc: string) =>
+          ({
+            ...body(email, {
+              pan: VALID_PAN,
+              gstin: VALID_GSTIN,
+              bank: { account_number: "123456789012", ifsc },
+            }),
+            payment_details: {
+              country_code: "in",
+              holder_name: "Checked Vendor",
+              account_number: "123456789012",
+              routing_number: ifsc,
+            },
+          })
+
+        it("stores Indian bank details and records the bank check as pass", async () => {
+          const { headers } = await createUnregisteredToken()
+          const email = "validbank@test.com"
+
+          const response = await api.post(
+            `/vendor/sellers`,
+            indiaBankBody(email, "HDFC0001234"),
+            headers
+          )
+
+          expect(response.status).toEqual(201)
+          const [seller] = await appContainer
+            .resolve<any>(MercurModules.SELLER)
+            .listSellers({ email }, { relations: ["payment_details"] })
+          expect(seller.payment_details).toEqual(
+            expect.objectContaining({
+              country_code: "in",
+              account_number: "123456789012",
+              routing_number: "HDFC0001234",
+            })
+          )
+          expect(seller.metadata.verification.BANK).toEqual(
+            expect.objectContaining({ outcome: "pass", source: "stub" })
+          )
+        })
+
+        it("still creates the seller and records the bank check as fail for a bad IFSC", async () => {
+          const { headers } = await createUnregisteredToken()
+          const email = "badifsc@test.com"
+
+          const response = await api.post(
+            `/vendor/sellers`,
+            indiaBankBody(email, "HDFC1001234"),
+            headers
+          )
+
+          expect(response.status).toEqual(201)
+          const [seller] = await appContainer
+            .resolve<any>(MercurModules.SELLER)
+            .listSellers({ email }, { relations: ["payment_details"] })
+          expect(seller.payment_details.routing_number).toEqual("HDFC1001234")
+          expect(seller.metadata.verification.BANK.outcome).toEqual("fail")
+          expect(seller.metadata.verification.PAN.outcome).toEqual("pass")
+        })
+
         it("refuses metadata.verification on create and on update", async () => {
           const { headers } = await createUnregisteredToken()
           const create = await api
