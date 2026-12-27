@@ -41,6 +41,50 @@ export const useSignInWithEmailPass = (
   });
 };
 
+export const useStartGoogleSignIn = (
+  options?: UseMutationOptions<{ location: string }, ClientError, void>,
+) => {
+  return useMutation({
+    mutationFn: async () => {
+      const data = (await sdk.auth.$actorType.$authProvider.mutate({
+        $actorType: "member",
+        $authProvider: "google",
+      })) as { location?: string };
+
+      if (!data.location) {
+        throw new Error("Google sign-in is not available");
+      }
+
+      return { location: data.location };
+    },
+    ...options,
+  });
+};
+
+export const useCompleteGoogleSignIn = (
+  options?: UseMutationOptions<
+    { token: string },
+    ClientError,
+    Record<string, string>
+  >,
+) => {
+  return useMutation({
+    mutationFn: async (params) => {
+      const data = (await sdk.auth.$actorType.$authProvider.callback.query({
+        $actorType: "member",
+        $authProvider: "google",
+        ...params,
+      })) as { token: string };
+
+      clearSellerId();
+      setAuthToken(data.token);
+
+      return data;
+    },
+    ...options,
+  });
+};
+
 export const useSignUpWithEmailPass = (
   options?: UseMutationOptions<
     InferClientOutput<typeof sdk.auth.$actorType.$authProvider.register.mutate>,

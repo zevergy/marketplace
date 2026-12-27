@@ -3862,6 +3862,12 @@
     "submit": "Log in",
     "sessionExpired": "Session expired",
     "notSellerYet": "Don't have a store yet? <0>Create an account</0>",
+    "google": {
+      "continue": "Continue with Google",
+      "signingIn": "Signing you in with Google...",
+      "failed": "Google sign-in failed. Please try again.",
+      "backToLogin": "Back to login"
+    },
     "validation": {
       "emailRequired": "Please enter an email",
       "emailInvalid": "Please enter a valid email",
