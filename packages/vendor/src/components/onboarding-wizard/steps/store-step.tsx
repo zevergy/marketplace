@@ -59,6 +59,7 @@ export const StoreStep = ({
   onSkip,
   isLast,
   isPending,
+  memberEmail,
 }: StoreStepProps) => {
   const { t } = useTranslation();
   const initialData = useLoaderData() as Awaited<
@@ -74,7 +75,7 @@ export const StoreStep = ({
     data: store,
     defaultValues: {
       name: "",
-      email: "",
+      email: memberEmail ?? "",
       phone: "",
       currency_code: "",
       description: "",

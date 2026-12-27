@@ -65,6 +65,7 @@ export const OnboardingWizard = ({ memberEmail }: OnboardingWizardProps) => {
       onSkip: step.optional ? () => skipStep(index) : undefined,
       isLast: index === steps.length - 1,
       isPending,
+      memberEmail,
     };
 
     const BuiltIn = step.custom

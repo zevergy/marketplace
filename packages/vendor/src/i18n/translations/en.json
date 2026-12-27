@@ -3980,7 +3980,12 @@
         "subtitle": "Professional store information",
         "corporateName": "Company",
         "registrationNumber": "Registration number",
-        "taxId": "Tax ID"
+        "taxId": "Tax ID",
+        "pan": "PAN",
+        "gstin": "GSTIN",
+        "cin": "CIN",
+        "panInvalid": "Enter a valid PAN, for example ABCDE1234F",
+        "gstinInvalid": "Enter a valid 15-character GSTIN"
       },
       "payment": {
         "title": "Enter your payment details",

@@ -1,4 +1,5 @@
 import { Heading, Input } from "@medusajs/ui";
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import * as z from "zod";
 
@@ -11,7 +12,27 @@ import { Form } from "@components/common/form";
 import { StepActions } from "./step-actions";
 import { StepProps } from "./types";
 
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+const upperTrim = (v: string) => v.trim().toUpperCase();
+
 const CompanyStepSchema = z.object({
+  pan: z
+    .string()
+    .transform(upperTrim)
+    .pipe(
+      z.string().regex(PAN_REGEX, i18n.t("onboarding.wizard.company.panInvalid")),
+    ),
+  gstin: z
+    .string()
+    .transform(upperTrim)
+    .pipe(
+      z
+        .string()
+        .regex(GSTIN_REGEX, i18n.t("onboarding.wizard.company.gstinInvalid")),
+    ),
+  cin: z.string().optional(),
   corporate_name: z.string().optional(),
   registration_number: z.string().optional(),
   tax_id: z.string().optional(),
@@ -37,6 +58,9 @@ export const CompanyStep = ({
     zone: "onboarding",
     tab: "company",
     defaultValues: {
+      pan: "",
+      gstin: "",
+      cin: "",
       corporate_name: "",
       registration_number: "",
       tax_id: "",
@@ -56,6 +80,66 @@ export const CompanyStep = ({
       <Form {...form}>
         <form onSubmit={handleSubmit} className="flex flex-col gap-y-6">
           <div className="flex flex-col gap-y-4">
+            <Form.Field
+              control={form.control}
+              name="pan"
+              render={({ field }) => (
+                <Form.Item>
+                  <Form.Label>
+                    {t("onboarding.wizard.company.pan")}
+                  </Form.Label>
+                  <Form.Control>
+                    <Input
+                      {...field}
+                      autoComplete="off"
+                      className="uppercase"
+                      data-testid="onboarding-company-pan-input"
+                    />
+                  </Form.Control>
+                  <Form.ErrorMessage />
+                </Form.Item>
+              )}
+            />
+            <Form.Field
+              control={form.control}
+              name="gstin"
+              render={({ field }) => (
+                <Form.Item>
+                  <Form.Label>
+                    {t("onboarding.wizard.company.gstin")}
+                  </Form.Label>
+                  <Form.Control>
+                    <Input
+                      {...field}
+                      autoComplete="off"
+                      className="uppercase"
+                      data-testid="onboarding-company-gstin-input"
+                    />
+                  </Form.Control>
+                  <Form.ErrorMessage />
+                </Form.Item>
+              )}
+            />
+            <Form.Field
+              control={form.control}
+              name="cin"
+              render={({ field }) => (
+                <Form.Item>
+                  <Form.Label optional>
+                    {t("onboarding.wizard.company.cin")}
+                  </Form.Label>
+                  <Form.Control>
+                    <Input
+                      {...field}
+                      autoComplete="off"
+                      className="uppercase"
+                      data-testid="onboarding-company-cin-input"
+                    />
+                  </Form.Control>
+                  <Form.ErrorMessage />
+                </Form.Item>
+              )}
+            />
             <Form.Field
               control={form.control}
               name="corporate_name"

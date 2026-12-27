@@ -15808,6 +15808,21 @@
                 },
                 "taxId": {
                   "type": "string"
+                },
+                "pan": {
+                  "type": "string"
+                },
+                "gstin": {
+                  "type": "string"
+                },
+                "cin": {
+                  "type": "string"
+                },
+                "panInvalid": {
+                  "type": "string"
+                },
+                "gstinInvalid": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -15815,7 +15830,12 @@
                 "subtitle",
                 "corporateName",
                 "registrationNumber",
-                "taxId"
+                "taxId",
+                "pan",
+                "gstin",
+                "cin",
+                "panInvalid",
+                "gstinInvalid"
               ],
               "additionalProperties": false
             },
