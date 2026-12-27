@@ -50,3 +50,6 @@ docs/specs/
 .env.bak
 
 .playwright-mcp/
+
+# local dev logs (scripts/dev.sh | tee logs/...)
+logs/
