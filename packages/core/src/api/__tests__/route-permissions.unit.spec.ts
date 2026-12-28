@@ -173,8 +173,18 @@ describe("route permissions", () => {
     )
     const families = fs
       .readdirSync(medusaAdminDir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          fs
+            .readdirSync(path.join(medusaAdminDir, entry.name), {
+              recursive: true,
+            })
+            .some((file) => path.basename(String(file)) === "route.js")
+      )
       .map((entry) => entry.name)
+
+    expect(families).toContain("orders")
 
     const uncovered = families.filter(
       (family) =>
@@ -288,6 +298,16 @@ describe("route permissions", () => {
       expect(next).not.toHaveBeenCalled()
       expect(res.status).toHaveBeenCalledWith(403)
     })
+
+    it.each(["/admin/audit-logs", "/admin/audit-logs/log_1", "/admin/modules"])(
+      "denies %s to an actor holding only an unrelated permission",
+      (url) => {
+        const { res, next } = run(url, "GET", { orders: "view" })
+
+        expect(next).not.toHaveBeenCalled()
+        expect(res.status).toHaveBeenCalledWith(403)
+      }
+    )
 
     it("accepts any of the shared permissions on uploads", () => {
       expect(run("/admin/uploads", "POST", { sellers: "edit" }).next).toHaveBeenCalled()

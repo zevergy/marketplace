@@ -78,6 +78,35 @@ medusaIntegrationTestRunner({
         expect(orders.status).toEqual(200)
       })
 
+      it("guards the module list and audit logs against unrelated grants", async () => {
+        useResolver({ orders: "view" })
+
+        for (const [url, permission] of [
+          ["/admin/modules", "store"],
+          ["/admin/audit-logs", "users"],
+          ["/admin/audit-logs/log_1", "users"],
+        ]) {
+          const response = await api
+            .get(url, adminHeaders)
+            .catch((error) => error.response)
+
+          expect(response.status).toEqual(403)
+          expect(response.data).toEqual(
+            expect.objectContaining({
+              code: "MISSING_PERMISSION",
+              permission,
+              right: "view",
+            })
+          )
+        }
+
+        useResolver({ store: "view" })
+
+        const modules = await api.get("/admin/modules", adminHeaders)
+        expect(modules.status).toEqual(200)
+        expect(modules.data.modules.length).toBeGreaterThan(0)
+      })
+
       it("guards case and slash variants of core routes", async () => {
         useResolver({ orders: "view" })
 
