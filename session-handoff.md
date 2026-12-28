@@ -3,9 +3,9 @@
 ## Current state
 
 - **Repo**: `/Users/faizallm/development/zevergy/marketplace` (ZEVERGY fork of Mercur). Task tracking: `../ZEVERGY-Vault/Tasks/`.
-- **Running main locally**: the sibling checkout is at `0d1017ef` (PR #7). Start with `bun install && bun run build`, then `./scripts/dev.sh`. The script starts API 9000, admin 7001, vendor 7002, and kills whatever is on those ports. It does not rebuild packages.
+- **Running main locally**: the sibling checkout is at `0d1017ef` (PR #7); `main` is now `e822ec55` (docs only since then). Start with `bun install && bun run build`, then `./scripts/dev.sh`. The script starts API 9000, admin 7001, vendor 7002, and kills whatever is on those ports. It does not rebuild packages.
 - **Verify**: `bun run build`, `bun run lint`, and `DB_PORT=5433 bun run test:integration:http -- <pattern>`. Never run the whole `test:integration:http` locally.
-- **Merged to `main`**: PR #2 India bank details (`7518dd82`), PR #4 spec cases (`eda3942a`), PR #5 handoff (`f0bd1167`), PR #6 `fix(core)` admin module and audit-log route permissions (`bcc768be`, cherry-picked from `chore/validation-infra`, original author kept), PR #7 `fix(core)` generic auth-callback message outside development (`0d1017ef`).
+- **Merged to `main`**: PR #8 Google sign-in staging guide (`48ebd5a0`), PR #9 handoff (`e822ec55`), PR #2 India bank details (`7518dd82`), PR #4 spec cases (`eda3942a`), PR #5 handoff (`f0bd1167`), PR #6 `fix(core)` admin module and audit-log route permissions (`bcc768be`, cherry-picked from `chore/validation-infra`, original author kept), PR #7 `fix(core)` generic auth-callback message outside development (`0d1017ef`).
 - **Google sign-in, returning seller (local, main)**: confirmed by the product owner from screenshots: sign in, then `/store-select` (store TEST, Pending), then dashboard `/orders`.
 - **Remote `origin/chore/validation-infra`** (Apple, 3 commits) is not merged. Its `f45a4938` adds `bun run validate`, a CI step, vitest, `.claude` hooks and a jest config fix. Conflicts with `main` in `.gitignore` and `claude-progress.md`. Do not push to it.
 
@@ -14,7 +14,8 @@
 - PRs #6 and #7 merged on 2026-12-28 UTC with no lint or integration CI run on those commits (only CodeQL was queued). Checked read-only with `gh` on 2026-12-29.
 - PR #7 behaviour: on `/auth/:actor_type/:auth_provider/callback`, the 401 body is `{"type":"unauthorized","message":"Authentication failed"}` unless `NODE_ENV` starts with `dev` (unset counts as development). The full reason is still in the server log. The panel no longer shows `?error=` from the URL.
 - Checks run on `main` `0d1017ef` on 2026-12-29 (local, never the full integration suite): `bun run lint` exit 0; `http/auth` 2 suites, 12 of 12; `http/permissions` 2 suites, 17 of 17. The checkout had uncommitted local changes to `CLAUDE.md` and `bun.lock` that do not affect these tests. This is a local run, not CI.
-- Bugs filed as vault notes T-095 to T-100 on branch `chore/file-bugs-2026-12-29` (pushed, not merged, no PR because `gh` cannot see the vault repo). Full list is in the vault task notes.
+- Bugs T-095 to T-100 are filed and merged in the vault (PR #11); the T-091 close-out and D-49 are merged too (PR #10). `gh` cannot see the vault repo, so vault PRs are opened by the owner from compare URLs.
+- **GitHub Actions is disabled for `zevergy/marketplace`** (banner: contact GitHub Support). Lint and Build & Integration Test have not run on PRs #6 to #9 or on `main` since 2026-12-27; CodeQL runs sit queued and cannot be cancelled. Repo Actions settings look normal, so the cause is above the repo (billing or a GitHub-side disable). Tracked as a separate task; self-hosted runner setup is also parked there (it needs Actions enabled, and the workflows target `ubuntu-latest` with Linux service containers).
 
 ## Not verified
 
@@ -36,7 +37,7 @@
 
 ## Next steps
 
-1. Owner: decide on the PR #6 and PR #7 CI gap (run lint and integration on those commits, or accept the risk).
+1. Separate task: get GitHub Actions re-enabled (org billing or GitHub Support), then re-run Lint and Build & Integration Test on `main`. Until then, run lint, `http/auth` and `http/permissions` locally and say so in the PR.
 2. Owner: confirm staging `NODE_ENV`, and set up staging Google sign-in per `docs/GOOGLE-SIGN-IN.md`.
 3. Owner: confirm whether `JWT_SECRET` and `COOKIE_SECRET` are set on staging and production (T-095).
 4. Test the new-seller Google path end to end locally, and the generic callback message with `NODE_ENV=staging` (with `NODE_ENV` unset the API counts as development and shows the reason).
