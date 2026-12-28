@@ -38,8 +38,13 @@ export const AuthCallbackPage = () => {
 
     const params = Object.fromEntries(searchParams.entries())
     if (!params.code) {
-      debug("auth-callback", "no code in callback", params);
-      setError(params.error || t("login.google.failed"))
+      // Never render URL text: anyone can craft /auth/callback?error=<text>.
+      // The log omits values like state.
+      debug("auth-callback", "no code in callback", {
+        error: params.error,
+        params: Object.keys(params),
+      });
+      setError(t("login.google.failed"))
       return
     }
 
