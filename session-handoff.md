@@ -3,47 +3,54 @@
 ## Current state
 
 - **Repo**: `/Users/faizallm/development/zevergy/marketplace` (ZEVERGY fork of Mercur). Task tracking: `../ZEVERGY-Vault/Tasks/`.
-- **Start**: `bun install && bun run build`, then `bun run dev`. `./scripts/dev.sh` only starts api 9000, admin 7001, vendor 7002 and does not rebuild packages.
-- **Verify**: `bun run build`, `bun run lint`, and `DB_PORT=5433 bun run test:integration:http -- <pattern>` (run `bun install && bun run build` first).
-- **Spec PR**: #4 (`test/t-091-bank-and-auth-specs`) is merged into `main` as `eda3942a`. The validation worktree is removed. The remote `chore/validation-infra` is another branch (Apple, 23 Dec); do not push there.
-- **Debug logs**: committed in `6a1f93422`. Vendor panel logs print in dev builds, or in any build when `localStorage.mercur_debug` is set; the seller route logs at debug level (`LOG_LEVEL=debug`).
-- Older session history (upstream Mercur work until 2026-11): `git log -p -- claude-progress.md`.
+- **Running main locally**: the sibling checkout is at `0d1017ef` (PR #7). Start with `bun install && bun run build`, then `./scripts/dev.sh`. The script starts API 9000, admin 7001, vendor 7002, and kills whatever is on those ports. It does not rebuild packages.
+- **Verify**: `bun run build`, `bun run lint`, and `DB_PORT=5433 bun run test:integration:http -- <pattern>`. Never run the whole `test:integration:http` locally.
+- **Merged to `main`**: PR #2 India bank details (`7518dd82`), PR #4 spec cases (`eda3942a`), PR #5 handoff (`f0bd1167`), PR #6 `fix(core)` admin module and audit-log route permissions (`bcc768be`, cherry-picked from `chore/validation-infra`, original author kept), PR #7 `fix(core)` generic auth-callback message outside development (`0d1017ef`).
+- **Google sign-in, returning seller (local, main)**: confirmed by the product owner from screenshots: sign in, then `/store-select` (store TEST, Pending), then dashboard `/orders`.
+- **Remote `origin/chore/validation-infra`** (Apple, 3 commits) is not merged. Its `f45a4938` adds `bun run validate`, a CI step, vitest, `.claude` hooks and a jest config fix. Conflicts with `main` in `.gitignore` and `claude-progress.md`. Do not push to it.
 
-## Last Session: 2026-12-27 (evening) -- T-091 checks and tests
+## What changed in the last session (2026-12-29)
 
-India bank details are merged to `main` as PR #2 (`7518dd82`). Local integration
-tests now boot. Full flow: `docs/GOOGLE-SIGN-IN.md`.
+- PRs #6 and #7 merged on 2026-12-28 UTC with no lint or integration CI run on those commits (only CodeQL was queued). Checked read-only with `gh` on 2026-12-29.
+- PR #7 behaviour: on `/auth/:actor_type/:auth_provider/callback`, the 401 body is `{"type":"unauthorized","message":"Authentication failed"}` unless `NODE_ENV` starts with `dev` (unset counts as development). The full reason is still in the server log. The panel no longer shows `?error=` from the URL.
+- Checks run on `main` `0d1017ef` on 2026-12-29 (local, never the full integration suite): `bun run lint` exit 0; `http/auth` 2 suites, 12 of 12; `http/permissions` 2 suites, 17 of 17. The checkout had uncommitted local changes to `CLAUDE.md` and `bun.lock` that do not affect these tests. This is a local run, not CI.
+- Bugs filed as vault notes T-095 to T-100 on branch `chore/file-bugs-2026-12-29` (pushed, not merged, no PR because `gh` cannot see the vault repo). Full list is in the vault task notes.
 
-### What works (verified locally)
+## Not verified
 
-- Google sign-in → `/auth/callback` → `/onboarding` (Google email prefilled) → seller created.
-- Email/password: register → `GET /vendor/sellers` 200 → seller created → sign in again. New auth case passes (`http/auth` 5 of 5).
-- Company step: PAN + GSTIN required (block on failure), CIN optional.
-- Payment step, country India: account number (9–18 digits) + IFSC, validated in the form. Sent as `verification.bank` (recorded, never blocks) and stored as `payment_details.account_number` and `routing_number`.
-- `http/seller/vendor/seller.spec.ts` 89 of 89 (two new India bank cases).
-- Browser click-through of the India payment step: 6 of 6 cases. The upper-cased IFSC was seen in the request body, not verified in the database.
-- Test values: PAN `ABCPE1234F`, GSTIN `27ABCPE1234F1ZB`, account `123456789012`, IFSC `HDFC0001234`.
-
-### Not verified
-
-- CI for the new spec cases: PR #4 merged while the four HTTP integration shards were still running; read their result on GitHub. `gh` is signed in as `claude-zevergy` (write on `zevergy/marketplace`, no access to `zevergy-vault`).
+- CI on the PR #6 and PR #7 commits (no lint or integration run seen on `main` for them).
+- CI for PR #4: the four HTTP integration shards and "Integration tests passed" were reported green.
+- The new-seller path: `/onboarding` with a never-registered Google account.
+- The generic auth-callback message on a live run with `NODE_ENV=staging` (unset counts as development and shows the reason).
+- The text of one console error and one warning seen in DevTools.
 - Stored DB row and admin view for the bank details.
 
-### Next steps
+## Blockers
 
-1. Read the HTTP integration shard results for PR #4 (merged before they finished) and the CI run on `main`.
-2. Decisions needed (vault D-42): Q7 real PAN/GST provider and outage behaviour; where failed check attempts are stored; Q1–3 confirmed by the product owner. Open question: is INR available as a currency and region for Indian sellers (dev DB has only EUR and USD; the click-through used USD)?
-3. Staging: Google redirect URI + `GOOGLE_*` env values.
-4. Debug-mode errors: surface the real Google callback failure reason (today a bare 401; reason only in the API log as `info: fetch failed`).
-5. Review by a supporting role; deliverable link from the owner's folder.
+- **Staging Google sign-in** needs `NODE_ENV=staging`, not `production`. The stub PAN/GST provider throws in production (`packages/core/src/utils/verification/factory.ts:12`), and `medusa start` defaults `NODE_ENV` to production. Staging's current value is unknown.
+- **Staging Google settings** are not set: the redirect URI is `https://<staging-vendor-host>/auth/callback` (the staging host, not port 7002) and must equal `GOOGLE_CALLBACK_URL`; the three `GOOGLE_*` values are also not set. The checklist is in `docs/GOOGLE-SIGN-IN.md` (the corrected version is on branch `docs/google-sign-in-staging`, not merged yet).
+- **Decisions open** in vault `PM/Decisions Log.md`: D-42 questions 1 to 3 and 7, and D-49 (new, this session; D-46 to D-48 are already taken on `origin/eng/vendor-onboarding-slice`, not merged). D-42 questions 8 and 9 were answered by Faizal on 27 Dec (record a failed CIN or bank check without blocking; India account number and IFSC, payment step optional); that answer is on `origin/eng/t-091-bank-details`, not merged, and is not a product owner decision. Nothing is marked Decided.
+- **Open question:** what may a seller in `pending_approval` do before approval? A pending seller (TEST) already opens the dashboard locally. Raised as D-49 question 4.
+- **Real PAN/GST provider** not chosen. Checks are a stub, so "registration rejects a failed check" is not met.
+- **JWT_SECRET and COOKIE_SECRET** fall back to `supersecret` (T-095, High). Unknown whether staging and production set them.
 
-### Gotchas
+## Next steps
 
-- Local integration tests: `.env.test` says Postgres on 5432; local dev DB is 5433, so pass `DB_PORT=5433`. CI uses 5432; `.env.test` is unchanged.
-- `bun install` rewrites `bun.lock` (`@mercurjs/*` `2.4.2-canary.9` to `canary.10`). Keep it out of commits, e.g. in the validation worktree.
+1. Owner: decide on the PR #6 and PR #7 CI gap (run lint and integration on those commits, or accept the risk).
+2. Owner: confirm staging `NODE_ENV`, and set up staging Google sign-in per `docs/GOOGLE-SIGN-IN.md`.
+3. Owner: confirm whether `JWT_SECRET` and `COOKIE_SECRET` are set on staging and production (T-095).
+4. Test the new-seller Google path end to end locally, and the generic callback message with `NODE_ENV=staging` (with `NODE_ENV` unset the API counts as development and shows the reason).
+5. Decide on `origin/chore/validation-infra`: merge the parts that are wanted (the `.claude` hooks need a decision) or drop it.
+6. Review by a supporting role; deliverable link from the owner's folder.
+
+## Gotchas
+
+- Local integration tests: `.env.test` says Postgres on 5432 and the local dev DB is on 5433, so pass `DB_PORT=5433`. CI uses 5432; `.env.test` is unchanged.
+- `bun install` rewrites `bun.lock` (`@mercurjs/*` `2.4.2-canary.9` to `canary.10`, T-099). Keep it out of commits.
 - Old magento2 module error came from workspace `exports` pointing at unbuilt `.medusa/server` output. Build first.
 - `./scripts/dev.sh` does not rebuild packages and Vite caches them: after `bun run build` in `packages/vendor` or `packages/core`, restart `dev.sh`.
-- The dev stack runs from the sibling checkout `/Users/faizallm/development/zevergy/marketplace`; its vendor dist was stale and was rebuilt (gitignored only).
-- Dev DB holds test sellers `TEST`, `T091 Bank Check` and `UI Click <timestamp>` (all pending approval).
-- Vendor panel is on **7002** locally (some docs say 7001). The Google redirect URI must use 7002.
+- Vendor panel is on **7002** locally (some docs say 7001). For local runs the Google redirect URI must use 7002 (`http://localhost:7002/auth/callback`). Staging uses its own host.
 - Restarting servers does not sign you out: the token is in browser `localStorage` and stays valid.
+- There is no logout option on `/store-select` (T-100).
+- Dev DB holds test sellers `TEST`, `T091 Bank Check` and `UI Click <timestamp>` (all pending approval). Dev DB has only EUR and USD currencies.
+- Debug logs (`6a1f93422`): vendor panel logs print in dev builds, or in any build when `localStorage.mercur_debug` is set; the seller route logs at debug level with `LOG_LEVEL=debug`.
